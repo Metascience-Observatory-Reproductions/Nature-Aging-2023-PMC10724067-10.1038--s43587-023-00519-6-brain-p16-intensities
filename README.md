@@ -146,7 +146,7 @@ sheet.F = [round(1000 * rand(191343, 1)); round(1000 + 99000 * rand(10932, 1))];
 
 % Columns A-E and G (COVID-19), H-O (non-COVID-19): another fresh session
 rng('default');
-rand(10, 1);   % 10 draws used before column A; no cell of the sheet holds them
+rand(10, 1);   % 10 draws used before column A; they are the same draws as F2:F11
 sheet.A = [round(1000 * rand(183293, 1)); round(1000 + 99000 * rand(33036, 1))];
 sheet.B = [round(1000 * rand(168586, 1)); round(1000 + 99000 * rand(11650, 1))];
 sheet.C = [round(1000 * rand(131702, 1)); round(1000 + 99000 * rand(21840, 1))];
@@ -258,7 +258,7 @@ Fig. 3b of Aguado et al. 2023 (CC BY 4.0), with the source data values drawn on 
 
 ## Not explained
 
-- The 10 draws used before column A in the second session: no cell of the sheet holds them.
+- Why the second session used 10 draws before column A (they are the same draws as cells F2:F11).
 - Why column F was drawn in a separate session from draw 0.
 - The per-patient cell counts (total cells and cells above 1,000) are the only numbers in the
   sheet not drawn from the generator. Whether they come from measured images cannot be checked
