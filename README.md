@@ -16,6 +16,10 @@
 - The published box plots of Extended Data Fig. 2c match the file's quartiles and whiskers
   (15 of 15 boxes, within 0.46 pt), and the 15 per-patient percentages of Fig. 3b (with its
   "P = 0.0006") equal the share of each column's generated cells above 1,000.
+- **Fig. 4f (added 2026-12-27).** In Source Data Fig. 4, sheet "Fig 4f", 1,041 of the 1,049 per-cell
+  γH2AX foci counts of the Wuhan- and Delta-infected organoids equal the same default stream, in blocks
+  of `round(low + range * rand)`. The two P values printed in Fig. 4f (1.78 × 10⁻³⁰ and 2.05 × 10⁻⁴⁴) are
+  the unequal-variance t-tests on these cells.
 
 ## Paper
 
@@ -180,6 +184,50 @@ Run and check it as described under "How to reproduce". (GNU Octave's own `rng('
 not MATLAB's stream; `replay.m` loads MATLAB's starting state from
 `mt19937_seed5489_state.txt` instead.)
 
+## Second finding: Fig. 4f, γH2AX foci per cell
+
+Source Data Fig. 4 (`43587_2023_519_MOESM7_ESM.xlsx`), sheet "Fig 4f", gives one whole number per cell
+with a label, SARS NEG or SARS POS. The legend says: "Scatter plot showing the number of γH2AX foci per
+cell in infected regions (red) versus uninfected counterparts (black). Each data point in the scatter plot
+represents a single cell analyzed; at least 400 cells per condition were analyzed; n = 3 BOs; two-tailed
+Student's t-test." No sentence says the counts were simulated.
+
+`python replay_fig4f.py` (or `octave --no-gui replay_fig4f.m`, or MATLAB) regenerates the two infected
+columns from `rng('default')`:
+
+| column | sheet rows | label | rule | draws (from 0) | cells reproduced |
+|---|---|---|---|---|---|
+| Wuhan | 2–101 | SARS NEG | `round(rand)` | 300–399 | 100 of 100 |
+| Wuhan | 102–201 | SARS NEG | `round(3*rand)` | 400–499 | 100 of 100 |
+| Wuhan | 202–401 | SARS NEG | `round(rand)` | 500–699 | 200 of 200 |
+| Wuhan | 402–450 | SARS NEG | `round(5*rand)` | 710–758 | 49 of 49 |
+| Wuhan | 451–527 | SARS POS | `round(15*rand)` | 802–878 | 70 of 77 |
+| Wuhan | 528–544 | SARS POS | `round(7 + 2*rand)` | 879–895 | 17 of 17 |
+| Delta | 2–321 | SARS NEG | `round(rand)` | 896–1215 | 320 of 320 |
+| Delta | 322–404 | SARS NEG | `round(3*rand)` | 1216–1298 | 83 of 83 |
+| Delta | 405 | SARS POS | not matched | | 0 of 1 |
+| Delta | 406–465 | SARS POS | `round(5 + 4*rand)` | 1386–1445 | 60 of 60 |
+| Delta | 466–507 | SARS POS | `round(15*rand)` | 1473–1514 | 42 of 42 |
+
+- **One session.** The draws run forward through both columns, and the first Delta cell uses the draw
+  directly after the last Wuhan cell.
+- **Groups.** The rule changes where the label changes from SARS NEG to SARS POS (row 450 to 451 in
+  Wuhan, 404 to 405 in Delta), so the difference between the groups follows from the ranges used.
+- **Seven cells that differ.** In Wuhan rows 452, 453, 460, 480, 482, 488 and 489 the sheet has 5 or 4
+  where the draw gives 2 (4 in row 460). Their neighbours before and after match in step.
+- **Not chance.** The same search on a stream with another seed finds no block. The matched values are
+  the counts themselves, not plotting positions.
+- **The published panel** draws all 1,421 cells of the sheet: the vector circles agree with the file in
+  group and value (`make_overlay_fig4f.py`; one more circle at 0 in Uninfected).
+- **The published P values.** Welch's t-tests, SARS POS against SARS NEG, give P = 1.78 × 10⁻³⁰ (Wuhan,
+  94 against 449 cells) and P = 2.05 × 10⁻⁴⁴ (Delta, 103 against 403), as printed.
+- The Uninfected column (372 cells, 355 of them 0) was not matched to the stream.
+
+![Fig. 4f: published, and with the generated cells ringed](overlays/figure_4f_overlay.png)
+
+Fig. 4f of Aguado et al. 2023 (CC BY 4.0). Right: red rings, cells reproduced by `replay_fig4f.py`; blue
+rings, the 8 that are not.
+
 ## Published vs generated values
 
 The first cell, the first cell above 1,000 and the last cell of each column (generated values
@@ -268,11 +316,11 @@ Fig. 3b of Aguado et al. 2023 (CC BY 4.0), with the source data values drawn on 
 
 ## Open checks
 
-- A bioRxiv preprint of this work may exist; it was not looked for or compared.
+- Preprints exist (bioRxiv 10.1101/2023.01.17.524329, Research Square rs-2675698); they were not compared.
 - Nature Aging publishes no peer-review file for this article (checked with the publisher's
   page); no reviewer remarks on these data are available.
-- The other source-data workbooks (Fig. 1–6, Extended Data Fig. 1, 3–6) were not part of this
-  screen and were not checked here.
+- The article's other source-data workbooks were screened on 2026-12-27; only sheet "Fig 4f" gave a further
+  match. A screen can miss short or altered blocks.
 
 ## Status
 
@@ -329,6 +377,8 @@ cover the rest of the reproduction.
 
 | file | contents |
 |---|---|
+| `fig4f_foci.csv`, `compare_fig4f.csv` | sheet "Fig 4f" transcribed; published and generated value per cell |
+| `replay_fig4f.py`, `replay_fig4f.m`, `make_overlay_fig4f.py` | Fig. 4f: regeneration, and the overlay |
 | `p16_intensities.csv` | sheet "Extended Data Fig 2c" transcribed: sheet row and the 15 patient columns |
 | `fig3b_source_data.csv` | Source Data Fig. 3, sheet "Fig 3b", transcribed |
 | `replay.py` | regenerates every cell with NumPy and compares; writes `compare.csv` |
