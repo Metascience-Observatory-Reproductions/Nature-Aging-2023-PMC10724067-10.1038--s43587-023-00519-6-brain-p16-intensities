@@ -386,6 +386,7 @@ cover the rest of the reproduction.
 | `compare.csv` | published, generated and diff for every cell (one row per sheet row) |
 | `checks.py` | generator-free checks (counts, rounding pattern, Fig. 3b, t-test, repeated column) |
 | `make_overlays.py` | draws the file's statistics on Fig. 3b and Extended Data Fig. 2c; writes `figure_comparison.csv` and `overlays/` |
+| `fetch_sources.py` | downloads the published PDF that the figure scripts read into `sources/` (public PMC Open Access copy, SHA-256 checked); the scripts call it themselves |
 | `figure_comparison.csv` | per-panel agreement between the figures and the file |
 | `overlays/` | the two overlay images |
 | `rngdetect_replay_kit/` | the `rngdetect` replay kit: `published_values.csv` (each matched value with its sheet and cell), `replay.py`, `replay.m` (MATLAB/Octave), and the `compare.csv` they write |
@@ -397,7 +398,10 @@ pip install -r requirements.txt
 python replay.py
 python checks.py
 octave --no-gui --quiet replay.m
-python make_overlays.py   # needs the article PDF in sources/
+python make_overlays.py   # first downloads what it reads into sources/ (fetch_sources.py)
+python replay_fig4f.py
+octave --no-gui --quiet replay_fig4f.m
+python make_overlay_fig4f.py   # needs the same PDF
 cd rngdetect_replay_kit && python replay.py && octave --no-gui --quiet replay.m
 ```
 

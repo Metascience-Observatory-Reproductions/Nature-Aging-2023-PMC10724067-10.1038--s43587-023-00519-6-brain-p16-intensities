@@ -14,6 +14,10 @@ import fitz
 import numpy as np
 from PIL import Image, ImageDraw
 
+import fetch_sources
+
+fetch_sources.fetch()   # downloads what this script reads into sources/, if it is not there
+
 HERE = Path(__file__).resolve().parent
 CLIP = fitz.Rect(205, 444, 325, 600)
 Z = 9
